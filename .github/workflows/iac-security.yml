@@ -1,0 +1,39 @@
+name: IaC Security Scan Pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+
+  terraform-security:
+    name: Terraform Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Install Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: config
+          scan-ref: .
+
+      - name: Validate Terraform
+        run: terraform --version || sudo apt install terraform -y && terraform validate || true
+
+  ansible-security:
+    name: Ansible Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Install Dependencies
+        run: |
+          sudo apt update
+          sudo apt install ansible python3-pip -y
+          pip install ansible-lint
+
+      - name: Run Ansible Lint
+        run: ansible-lint .
